@@ -1,5 +1,97 @@
 [
  {
+  "class": "druid",
+  "name": "Druid",
+  "color": "#FF7C0A",
+  "specs": [
+   "Balance",
+   "Feral (Cat)",
+   "Feral (Bear)",
+   "Restoration"
+  ],
+  "updated": "2026-11-29"
+ },
+ {
+  "class": "hunter",
+  "name": "Hunter",
+  "color": "#AAD372",
+  "specs": [
+   "Beast Mastery",
+   "Marksmanship",
+   "Survival (ranged weave)",
+   "Survival (melee)"
+  ],
+  "updated": "2026-11-29"
+ },
+ {
+  "class": "mage",
+  "name": "Mage",
+  "color": "#3FC7EB",
+  "specs": [
+   "Arcane",
+   "Fire",
+   "Frost"
+  ],
+  "updated": "2026-11-29"
+ },
+ {
+  "class": "paladin",
+  "name": "Paladin",
+  "color": "#F48CBA",
+  "specs": [
+   "Retribution",
+   "Protection",
+   "Holy"
+  ],
+  "updated": "2026-11-29"
+ },
+ {
+  "class": "priest",
+  "name": "Priest",
+  "color": "#FFFFFF",
+  "specs": [
+   "Shadow",
+   "Holy",
+   "Discipline"
+  ],
+  "updated": "2026-11-29"
+ },
+ {
+  "class": "rogue",
+  "name": "Rogue",
+  "color": "#FFF468",
+  "specs": [
+   "Combat (Sinister Strike)",
+   "Combat (Backstab, daggers)",
+   "Assassination (Mutilate)",
+   "Subtlety (Hemorrhage)"
+  ],
+  "updated": "2026-11-29"
+ },
+ {
+  "class": "shaman",
+  "name": "Shaman",
+  "color": "#0070DE",
+  "specs": [
+   "Elemental",
+   "Enhancement",
+   "Restoration"
+  ],
+  "updated": "2026-11-29"
+ },
+ {
+  "class": "warlock",
+  "name": "Warlock",
+  "color": "#8788EE",
+  "specs": [
+   "Affliction (Wrack)",
+   "Demonology (Shadow Brand)",
+   "Destruction (Fire)",
+   "SM/Ruin (Shadow Bolt)"
+  ],
+  "updated": "2026-11-29"
+ },
+ {
   "class": "warrior",
   "name": "Warrior",
   "color": "#C69B6D",
