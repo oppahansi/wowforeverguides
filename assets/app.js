@@ -253,16 +253,25 @@
   }
 
   // ---------- Leveling ----------
-  function leveling(d) {
-    const l = d.leveling;
-    if (!l || !l.string) return '<p class="muted">No leveling build yet.</p>';
+  function levelingBuild(d, l) {
     const lv = d.specs.flatMap(s => s.talents).find(t => t.string === l.string);
-    return `<div class="card"><h3>${esc(l.name)}</h3><p>${esc(l.note)}</p>
+    const rank = {};
+    const steps = l.order.map((t, i) => {
+      rank[t] = (rank[t] || 0) + 1;
+      const max = lv && lv.trees.flatMap(tr => tr.talents).find(x => x.name === t);
+      return `<li><span class="lvl">${10 + i}</span> ${esc(t)} <span class="muted">${rank[t]}${max ? '/' + max.max : ''}</span></li>`;
+    }).join('');
+    return `<div class="card"><h3>${esc(l.name)} <span class="muted small">${lv ? esc(lv.split) : ''}</span></h3><p>${esc(l.note)}</p>
       <div class="talentstring"><code>${esc(l.string)}</code><button class="copy" data-copy="${esc(l.string)}">Copy</button></div>
-      ${lv ? `<div class="trees">${treesHtml(lv)}</div>` : ''}</div>
-      <h2>Talent order</h2><p class="small muted">One point per level from level 10.</p>
-      <ol class="order">${l.order.map(t => `<li>${esc(t)}</li>`).join('')}</ol>
-      ${l.source ? `<p class="small muted">Source: ${esc(l.source)}</p>` : ''}`;
+      ${lv ? `<div class="trees">${treesHtml(lv)}</div>` : ''}
+      <details class="lvlorder"><summary>Talent order, level 10 to 60</summary><ol class="order">${steps}</ol></details>
+      ${l.source ? `<p class="small muted">Source: ${esc(l.source)}</p>` : ''}</div>`;
+  }
+  function leveling(d) {
+    const list = Array.isArray(d.leveling) ? d.leveling : (d.leveling && d.leveling.string ? [d.leveling] : []);
+    if (!list.length) return '<p class="muted">No leveling build yet.</p>';
+    return `<p>Every build spends all 51 points: one per level from 10 to 60. With the Talented legacy perk at 5/5 each point comes five levels earlier.</p>
+      ${list.map(l => levelingBuild(d, l)).join('')}`;
   }
 
   // ---------- About ----------
