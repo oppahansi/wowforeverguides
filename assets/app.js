@@ -137,15 +137,35 @@
   }
 
   // ---------- Talents ----------
+  // Talent calculator layout: fixed cells on a 4-column grid, prerequisite arrows drawn in an SVG layer underneath.
+  const TS = 40, TGX = 16, TGY = 14;
+  const tx = c => c * (TS + TGX), ty = r => r * (TS + TGY);
+  function arrow(tr, x) {
+    const p = tr.talents.find(y => y.row === x.req.rowIdx && y.col === x.req.colIdx);
+    if (!p) return '';
+    const on = x.rank > 0 ? 'on' : '';
+    let d;
+    if (p.col === x.col) d = `M${tx(p.col) + TS / 2},${ty(p.row) + TS} V${ty(x.row) - 2}`;
+    else if (p.row === x.row) d = x.col > p.col ? `M${tx(p.col) + TS},${ty(p.row) + TS / 2} H${tx(x.col) - 2}` : `M${tx(p.col)},${ty(p.row) + TS / 2} H${tx(x.col) + TS + 2}`;
+    else d = `M${x.col > p.col ? tx(p.col) + TS : tx(p.col)},${ty(p.row) + TS / 2} H${tx(x.col) + TS / 2} V${ty(x.row) - 2}`;
+    return `<path class="tarrow ${on}" d="${d}" marker-end="url(#ah${on ? '-on' : ''})"/>`;
+  }
   function treesHtml(t) {
     return t.trees.map(tr => {
       const rows = Math.max(...tr.talents.map(x => x.row)) + 1;
-      const cells = [];
-      for (let r = 0; r < rows; r++) for (let c = 0; c < 4; c++) {
-        const x = tr.talents.find(y => y.row === r && y.col === c);
-        cells.push(x ? `<div class="tcell ${x.rank ? 'on' : ''}">${link('spell', x.spellId, x.name)}<span class="r">${x.rank}/${x.max}</span></div>` : '<div></div>');
-      }
-      return `<div class="tree"><h4>${esc(tr.tree)} <span class="muted">${tr.points}</span></h4><div class="tgrid">${cells.join('')}</div></div>`;
+      const W = tx(4) - TGX, H = ty(rows) - TGY;
+      const arrows = tr.talents.filter(x => x.req).map(x => arrow(tr, x)).join('');
+      const cells = tr.talents.map(x => {
+        const state = !x.rank ? 'off' : x.rank === x.max ? 'max' : 'part';
+        return `<a class="talent ${state}" href="${WH}spell=${x.spellId}" style="left:${tx(x.col)}px;top:${ty(x.row)}px"
+          aria-label="${esc(x.name)} ${x.rank} of ${x.max}">${x.icon ? `<img src="https://wow.zamimg.com/images/wow/icons/medium/${esc(x.icon)}.jpg" alt="" loading="lazy">` : `<span class="tname">${esc(x.name)}</span>`}<span class="trank">${x.rank}/${x.max}</span></a>`;
+      }).join('');
+      const bg = tr.icon ? ` style="--tree-bg:url('${esc(tr.icon)}')"` : '';
+      return `<div class="tree ${tr.points ? '' : 'empty'}"${bg}><h4>${esc(tr.tree)} <span class="tpts">${tr.points}</span></h4>
+        <div class="tboard" style="width:${W}px;height:${H}px">
+          <svg class="tarrows" width="${W}" height="${H}" aria-hidden="true">
+            <defs>${['', '-on'].map(s => `<marker id="ah${s}" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L6,3 L0,6 z" class="tarrowhead${s ? ' on' : ''}"/></marker>`).join('')}</defs>
+            ${arrows}</svg>${cells}</div></div>`;
     }).join('');
   }
   function talentBuild(t) {
