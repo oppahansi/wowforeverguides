@@ -102,8 +102,8 @@
             ${!i && picks.length > 1 ? `<button class="more" data-open="${esc(id)}">${open ? 'Hide alternatives' : `Show ${picks.length - 1} alternatives`}</button>` : ''}</td>
           <td>${p.kinds.map(badge).join(' ')}<div class="small">${p.src.map(s => esc(s.t)).join('<br>')}</div></td>
           <td class="num hide-sm">${p.ilvl}</td>
-          <td class="num">${num(p.ep)}</td>
-          <td class="num"><span class="delta ${p.delta < 0 ? 'neg' : 'zero'}">${p.delta ? num(p.delta) : (p.best ? 'BiS' : '0')}</span></td>
+          ${p.byEffect ? `<td class="num muted small" colspan="2">${i ? 'alternative' : 'by effect'}</td>` : `<td class="num">${num(p.ep)}</td>
+          <td class="num"><span class="delta ${p.delta < 0 ? 'neg' : 'zero'}">${p.delta ? num(p.delta) : (p.best ? 'BiS' : '0')}</span></td>`}
         </tr>`).join('');
     }).join('');
     const totals = Object.entries(sp.totals).map(([k, v]) => `<span><b>${v}</b> ${esc(k)}</span>`).join('');
@@ -190,14 +190,15 @@
     return `
       <div class="card"><h3>In short</h3><ul class="tight">${r.summary.map(s => `<li>${esc(s)}</li>`).join('')}</ul></div>
       ${r.notes.map(n => `<div class="note">${esc(n)}</div>`).join('')}
-      <h2>Before the pull</h2>
+      ${r.prepull.length ? `<h2>Before the pull</h2>
       <div class="tablewrap"><table><tbody>${r.prepull.map(p => `<tr><td class="num mono">${esc(p.at)}</td><td>${p.group
         ? `${esc(p.text)}<ul class="tight">${p.steps.map(s => `<li>${step(s)}</li>`).join('')}</ul>` : step(p)}</td></tr>`).join('')}</tbody></table></div>
-      <h2>Priority</h2>
+` : ''}
+      ${r.priority.length ? `<h2>Priority</h2>
       <p class="small muted">From the WoWSims Forever rotation. Go down the list and use the first thing that is ready.</p>
       <ol class="prio">${r.priority.map(p => `<li>${p.group
         ? `<b>${esc(p.text)}</b>${p.when ? ` <span class="when">when ${esc(p.when)}</span>` : ''}${p.note ? `<div class="stepnote">${esc(p.note)}</div>` : ''}<ul>${p.steps.map(s => `<li>${step(s)}</li>`).join('')}</ul>`
-        : step(p)}</li>`).join('')}</ol>
+        : step(p)}</li>`).join('')}</ol>` : '<p class="note">The sim has no rotation for this spec; the priorities above are written from published guides.</p>'}
       ${r.options && Object.keys(r.options).length ? `<details class="card"><summary>Rotation options (sim defaults)</summary><table><tbody>${Object.entries(r.options)
         .map(([k, v]) => `<tr><td>${esc(k)}</td><td class="mono">${esc(v)}</td></tr>`).join('')}</tbody></table></details>` : ''}
       ${Object.keys(r.variables).length ? `<details class="card"><summary>Conditions used above</summary><table><tbody>${Object.entries(r.variables)
