@@ -163,7 +163,7 @@
   // ---------- Rotation ----------
   function step(s) {
     const txt = s.link ? s.text.replace(/^(Cast |Use )?(.*)$/, (m, v, n) => `${v || ''}${link(s.link.t, s.link.id, n)}`) : esc(s.text);
-    return `${txt}${s.when ? ` <span class="when">when ${esc(s.when)}</span>` : ''}`;
+    return `${txt}${s.when ? ` <span class="when">when ${esc(s.when)}</span>` : ''}${s.note ? `<div class="stepnote">${esc(s.note)}</div>` : ''}`;
   }
   function rotation(d, sp) {
     const r = sp.rotation;
@@ -176,8 +176,10 @@
       <h2>Priority</h2>
       <p class="small muted">From the WoWSims Forever rotation. Go down the list and use the first thing that is ready.</p>
       <ol class="prio">${r.priority.map(p => `<li>${p.group
-        ? `<b>${esc(p.text)}</b>${p.when ? ` <span class="when">when ${esc(p.when)}</span>` : ''}<ul>${p.steps.map(s => `<li>${step(s)}</li>`).join('')}</ul>`
+        ? `<b>${esc(p.text)}</b>${p.when ? ` <span class="when">when ${esc(p.when)}</span>` : ''}${p.note ? `<div class="stepnote">${esc(p.note)}</div>` : ''}<ul>${p.steps.map(s => `<li>${step(s)}</li>`).join('')}</ul>`
         : step(p)}</li>`).join('')}</ol>
+      ${r.options && Object.keys(r.options).length ? `<details class="card"><summary>Rotation options (sim defaults)</summary><table><tbody>${Object.entries(r.options)
+        .map(([k, v]) => `<tr><td>${esc(k)}</td><td class="mono">${esc(v)}</td></tr>`).join('')}</tbody></table></details>` : ''}
       ${Object.keys(r.variables).length ? `<details class="card"><summary>Conditions used above</summary><table><tbody>${Object.entries(r.variables)
         .map(([k, v]) => `<tr><td><b>${esc(k)}</b></td><td class="small">${esc(v)}</td></tr>`).join('')}</tbody></table></details>` : ''}`;
   }
