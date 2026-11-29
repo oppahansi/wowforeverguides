@@ -1,0 +1,14 @@
+[
+ {
+  "class": "warrior",
+  "name": "Warrior",
+  "color": "#C69B6D",
+  "specs": [
+   "Fury (dual wield)",
+   "Fury (two-hander)",
+   "Arms",
+   "Protection"
+  ],
+  "updated": "2026-11-29"
+ }
+]

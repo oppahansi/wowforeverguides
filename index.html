@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WoW Forever Guides</title>
+<meta name="description" content="Pre-raid gear, enchants, talents, rotations and consumables for every class in WoW Forever, computed from the WoWSims Forever stat weights.">
+<link rel="stylesheet" href="assets/style.css">
+<script>
+  // Wowhead tooltips: colour item links by quality, keep our own names and icons.
+  const whTooltips = { colorLinks: true, iconizeLinks: false, renameLinks: false };
+  // Apply the saved theme before first paint.
+  try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<script src="https://wow.zamimg.com/js/tooltips.js" async></script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#/">WoW Forever Guides</a>
+  <nav id="classnav" class="classnav" aria-label="Classes"></nav>
+  <button id="theme" class="theme" type="button" aria-label="Toggle light and dark theme">◐</button>
+</header>
+<main id="app" tabindex="-1"><p class="muted">Loading…</p></main>
+<footer class="foot">
+  <p>Fan-made guide. Item data and stat weights from <a href="https://github.com/wowsims/forever">WoWSims Forever</a>, tooltips from <a href="https://www.wowhead.com/forever">Wowhead</a>. Not affiliated with Blizzard Entertainment.</p>
+</footer>
+<script src="assets/app.js"></script>
+</body>
+</html>
