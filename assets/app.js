@@ -30,7 +30,7 @@
   const refreshTooltips = () => { try { window.$WowheadPower && window.$WowheadPower.refreshLinks(); } catch (e) {} };
 
   async function load(path) {
-    if (!cache[path]) cache[path] = fetch(path).then(r => { if (!r.ok) throw new Error(r.status + ' ' + path); return r.json(); });
+    if (!cache[path]) cache[path] = fetch(path, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status + ' ' + path); return r.json(); });
     return cache[path];
   }
 
