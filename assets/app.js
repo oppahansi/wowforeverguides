@@ -30,8 +30,8 @@
   const badge = k => `<span class="badge ${esc(k)}">${esc(KIND[k] || k)}</span>`;
   const FAC = { A: 'Alliance', H: 'Horde' };
   const facBadge = f => f ? ` <span class="badge fac-${f}">${FAC[f]}</span>` : '';
-  // Sources tagged for the other faction ("Quest: ... (H)") are hidden once a faction is chosen.
-  const srcFor = src => state.faction ? src.filter(s => !/\((A|H)\)$/.test(s.t) || s.t.endsWith(`(${state.faction})`)) : src;
+  // Sources open only to the other faction (its quests, vendors, quartermasters, reputations) are hidden once a faction is chosen.
+  const srcFor = src => state.faction ? src.filter(s => !s.f || s.f === state.faction) : src;
   // A pick as the chosen faction sees it: itself, its same-stat twin from the other faction, or null.
   function forFaction(p) {
     const f = state.faction;
@@ -98,7 +98,10 @@
   }
 
   // ---------- Gear ----------
-  function gear(d, sp) {
+  function gear(d, spec) {
+    // a faction with its own optimizer run (the set needed an item only the other faction can get) shows that set
+    const fv = state.faction && spec.byFaction && spec.byFaction[state.faction];
+    const sp = fv ? { ...spec, ...fv } : spec;
     const kinds = [...new Set(sp.gear.flatMap(g => g.picks.flatMap(p => p.kinds)))];
     const facPicks = g => g.picks.map(forFaction).filter(Boolean);
     const visible = p => p.kinds.some(k => !state.excluded.has(k));
@@ -130,11 +133,12 @@
         ${caps ? `<div class="small muted">${caps} rating. ${sp.assumptions.map(esc).join(' ')}</div>` : ''}
         ${sp.sets.length ? `<div class="small">Set bonuses: ${sp.sets.map(s => `${esc(s.name)} (${s.pieces})`).join(', ')}</div>` : ''}
       </div>
+      ${fv ? `<div class="note">${FAC[state.faction]} set: ${esc(fv.note)} It scores ${num(spec.ep - fv.ep)} EP below the set with both factions' items.</div>` : ''}
       ${sp.gear_notes.map(n => `<div class="note">${esc(n)}</div>`).join('')}
       <div class="filters"><span class="muted">Sources:</span>${kinds.map(k =>
         `<label><input type="checkbox" data-kind="${esc(k)}" ${state.excluded.has(k) ? '' : 'checked'}> ${esc(KIND[k] || k)}</label>`).join('')}</div>
       ${state.excluded.size ? `<p class="note">With sources hidden, the top item shown is the best remaining one in that slot. The optimizer chose the full set together (hit and expertise caps), so a hidden pick can shift the best choice in other slots too.</p>` : ''}
-      ${state.faction ? `<p class="small muted">Showing ${FAC[state.faction]} items: items only the other faction can get are swapped for their same-stat ${FAC[state.faction]} version, or left out if there is none. EP and totals do not change.</p>` : ''}
+      ${state.faction ? `<p class="small muted">Showing ${FAC[state.faction]} items: items only the other faction can get are swapped for their same-stat ${FAC[state.faction]} version, or left out if there is none.${fv ? '' : ' EP and totals do not change.'}</p>` : ''}
       <div class="tablewrap"><table>
         <thead><tr><th>Slot</th><th>Item</th><th>Source</th><th class="num hide-sm">iLvl</th><th class="num">EP</th><th class="num">vs best</th></tr></thead>
         <tbody>${rows}</tbody></table></div>
