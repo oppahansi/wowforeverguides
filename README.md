@@ -1,6 +1,7 @@
 # WoW Forever Guides
 
 Static website with pre-raid gear, enchants, talents, rotations and consumables for each class in WoW Forever.
+
 **Live site: https://oppahansi.github.io/wowforeverguides**
 
 The same guide data is available in game with the [ForeverGuides addon](https://github.com/oppahansi/foreverguides).
