@@ -101,7 +101,7 @@ tr.alt td:first-child { padding-left: 20px; }
 .slot { font-weight: 600; white-space: nowrap; }
 
 /* Items */
-.item { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.item { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; vertical-align: middle; }
 .item img { width: 22px; height: 22px; border-radius: 4px; flex: none; }
 .q2 { color: var(--q2) !important; } .q3 { color: var(--q3) !important; }
 .q4 { color: var(--q4) !important; } .q5 { color: var(--q5) !important; }

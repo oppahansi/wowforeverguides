@@ -25,7 +25,8 @@
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const num = n => (Math.round(n * 10) / 10).toString();
   const link = (t, id, text, q) => `<a href="${WH}${t}=${id}" class="${q ? 'q' + q : ''}">${esc(text)}</a>`;
-  const item = (x, idKey = 'id') => `<span class="item">${x.icon ? `<img src="${ICON}${esc(x.icon)}.jpg" alt="" loading="lazy">` : ''}${link('item', x[idKey], x.name, x.q)}</span>`;
+  const img = icon => icon ? `<img src="${ICON}${esc(icon)}.jpg" alt="" loading="lazy">` : '';
+  const item = (x, idKey = 'id') => x[idKey] ? `<span class="item">${img(x.icon)}${link('item', x[idKey], x.name, x.q)}</span>` : `<span class="muted">${esc(x.name)}</span>`;
   const stats = st => (st || []).map(([k, v]) => `${v > 0 ? '+' : ''}${v} ${esc(k)}`).join(', ');
   const badge = k => `<span class="badge ${esc(k)}">${esc(KIND[k] || k)}</span>`;
   const FAC = { A: 'Alliance', H: 'Horde' };
@@ -150,7 +151,7 @@
     return `<div class="tablewrap"><table><thead><tr><th>Slot</th><th>Enchant</th><th>Stats</th><th>Source</th><th class="num">EP</th></tr></thead><tbody>
       ${sp.enchants.map(e => e.picks.map((p, i) => `<tr class="${i ? 'alt' : ''}">
         <td class="slot">${i ? '' : esc(e.slot)}</td>
-        <td><span class="item">${p.icon ? `<img src="${ICON}${esc(p.icon)}.jpg" alt="" loading="lazy">` : ''}${p.itemId ? link('item', p.itemId, p.name) : link('spell', p.spellId, p.name)}</span>
+        <td><span class="item">${img(p.icon)}${p.itemId ? link('item', p.itemId, p.name, p.q) : link('spell', p.spellId, p.name)}</span>
           ${p.kit ? ' <span class="badge">Item</span>' : ''}${p.notes.length ? `<div class="small">${p.notes.map(esc).join(' ')}</div>` : ''}</td>
         <td class="stats">${stats(p.stats)}</td>
         <td class="small">${p.src.map(esc).join('<br>')}</td>
@@ -204,7 +205,8 @@
 
   // ---------- Rotation ----------
   function step(s) {
-    const txt = s.link ? s.text.replace(/^(Cast |Use )?(.*)$/, (m, v, n) => `${v || ''}${link(s.link.t, s.link.id, n)}`) : esc(s.text);
+    const txt = s.link ? s.text.replace(/^(Cast |Use |Channel )?(.*?)( \(keep it up on up to \d+ targets\))?$/, (m, v, n, x) =>
+      `${esc(v || '')}<span class="item">${img(s.link.icon)}${link(s.link.t, s.link.id, n)}</span>${esc(x || '')}`) : esc(s.text);
     return `${txt}${s.when ? ` <span class="when">when ${esc(s.when)}</span>` : ''}${s.note ? `<div class="stepnote">${esc(s.note)}</div>` : ''}`;
   }
   function rotation(d, sp) {
@@ -230,7 +232,7 @@
   // ---------- Consumables ----------
   function consumables(d, sp) {
     return sp.consumables.map(g => `<h2>${esc(g.group)}</h2>${g.note ? `<div class="note">${esc(g.note)}</div>` : ''}
-      <div class="tablewrap"><table><tbody>${g.items.map(x => `<tr><td>${link('item', x.id, x.name)}</td><td>${esc(x.what)}</td><td class="small muted">${esc(x.note)}</td></tr>`).join('')}</tbody></table></div>`).join('');
+      <div class="tablewrap"><table><tbody>${g.items.map(x => `<tr><td>${item(x)}</td><td>${esc(x.what)}</td><td class="small muted">${esc(x.note)}</td></tr>`).join('')}</tbody></table></div>`).join('');
   }
 
   // ---------- Compare ----------
