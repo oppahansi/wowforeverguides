@@ -18,7 +18,8 @@
   const app = document.getElementById('app');
   const cache = {};
   let index = [];
-  const state = { excluded: new Set(), open: new Set(), dungeonSpec: '' };
+  const state = { excluded: new Set(), open: new Set(), dungeonSpec: '', faction: '' };
+  try { state.faction = ['A', 'H'].includes(localStorage.getItem('faction')) ? localStorage.getItem('faction') : ''; } catch (e) {}
 
   // ---------- helpers ----------
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -27,6 +28,19 @@
   const item = (x, idKey = 'id') => `<span class="item">${x.icon ? `<img src="${ICON}${esc(x.icon)}.jpg" alt="" loading="lazy">` : ''}${link('item', x[idKey], x.name, x.q)}</span>`;
   const stats = st => (st || []).map(([k, v]) => `${v > 0 ? '+' : ''}${v} ${esc(k)}`).join(', ');
   const badge = k => `<span class="badge ${esc(k)}">${esc(KIND[k] || k)}</span>`;
+  const FAC = { A: 'Alliance', H: 'Horde' };
+  const facBadge = f => f ? ` <span class="badge fac-${f}">${FAC[f]}</span>` : '';
+  // Sources tagged for the other faction ("Quest: ... (H)") are hidden once a faction is chosen.
+  const srcFor = src => state.faction ? src.filter(s => !/\((A|H)\)$/.test(s.t) || s.t.endsWith(`(${state.faction})`)) : src;
+  // A pick as the chosen faction sees it: itself, its same-stat twin from the other faction, or null.
+  function forFaction(p) {
+    const f = state.faction;
+    if (!f || !p.fac || p.fac === f) return p;
+    if (!p.alt) return null;
+    const a = p.alt;
+    return { ...p, id: a.id, name: a.name, q: a.q ?? p.q, icon: a.icon ?? null, fac: a.fac, src: a.src,
+      kinds: a.kinds && a.kinds.length ? a.kinds : p.kinds, drops: a.drops, alt: null, swapped: p.name };
+  }
   const refreshTooltips = () => { try { window.$WowheadPower && window.$WowheadPower.refreshLinks(); } catch (e) {} };
 
   async function load(path) {
@@ -86,21 +100,24 @@
   // ---------- Gear ----------
   function gear(d, sp) {
     const kinds = [...new Set(sp.gear.flatMap(g => g.picks.flatMap(p => p.kinds)))];
+    const facPicks = g => g.picks.map(forFaction).filter(Boolean);
     const visible = p => p.kinds.some(k => !state.excluded.has(k));
     const rows = sp.gear.map(g => {
-      const picks = g.picks.filter(visible);
+      const picks = facPicks(g).filter(visible);
       if (!picks.length) return `<tr><td class="slot">${esc(g.slot)}</td><td colspan="5" class="muted">No item left with these filters.</td></tr>`;
       const id = sp.key + ':' + g.slot;
       const open = state.open.has(id);
       return picks.map((p, i) => i && !open ? '' : `
         <tr class="${i ? 'alt' : ''}">
           <td class="slot">${i ? '' : esc(g.slot)}</td>
-          <td>${item(p)}${p.fac ? ` <span class="badge">${p.fac === 'A' ? 'Alliance' : 'Horde'}</span>` : ''}
+          <td>${item(p)}${facBadge(p.fac)}
             ${p.set ? ` <span class="badge">${esc(p.set)}</span>` : ''}
             <div class="stats">${stats(p.stats)}</div>
+            ${p.swapped ? `<div class="small muted">Same stats as ${esc(p.swapped)} (${FAC[p.fac === 'A' ? 'H' : 'A']}).</div>` : ''}
+            ${!state.faction && p.alt ? `<div class="small altfac">${FAC[p.alt.fac]}: ${item(p.alt)}, same stats</div>` : ''}
             ${p.notes.length ? `<div class="small">${p.notes.map(esc).join(' ')}</div>` : ''}
             ${!i && picks.length > 1 ? `<button class="more" data-open="${esc(id)}">${open ? 'Hide alternatives' : `Show ${picks.length - 1} alternatives`}</button>` : ''}</td>
-          <td>${p.kinds.map(badge).join(' ')}<div class="small">${p.src.map(s => esc(s.t)).join('<br>')}</div></td>
+          <td>${p.kinds.map(badge).join(' ')}<div class="small">${srcFor(p.src).map(s => esc(s.t)).join('<br>')}</div></td>
           <td class="num hide-sm">${p.ilvl}</td>
           ${p.byEffect ? `<td class="num muted small" colspan="2">${i ? 'alternative' : 'by effect'}</td>` : `<td class="num">${num(p.ep)}</td>
           <td class="num"><span class="delta ${p.delta < 0 ? 'neg' : 'zero'}">${p.delta ? num(p.delta) : (p.best ? 'BiS' : '0')}</span></td>`}
@@ -117,6 +134,7 @@
       <div class="filters"><span class="muted">Sources:</span>${kinds.map(k =>
         `<label><input type="checkbox" data-kind="${esc(k)}" ${state.excluded.has(k) ? '' : 'checked'}> ${esc(KIND[k] || k)}</label>`).join('')}</div>
       ${state.excluded.size ? `<p class="note">With sources hidden, the top item shown is the best remaining one in that slot. The optimizer chose the full set together (hit and expertise caps), so a hidden pick can shift the best choice in other slots too.</p>` : ''}
+      ${state.faction ? `<p class="small muted">Showing ${FAC[state.faction]} items: items only the other faction can get are swapped for their same-stat ${FAC[state.faction]} version, or left out if there is none. EP and totals do not change.</p>` : ''}
       <div class="tablewrap"><table>
         <thead><tr><th>Slot</th><th>Item</th><th>Source</th><th class="num hide-sm">iLvl</th><th class="num">EP</th><th class="num">vs best</th></tr></thead>
         <tbody>${rows}</tbody></table></div>
@@ -229,13 +247,13 @@
   // ---------- Dungeon planner ----------
   function dungeons(d) {
     const f = state.dungeonSpec;
-    const zones = d.dungeons.map(z => ({ ...z, bosses: z.bosses.map(b => ({ ...b, items: b.items.filter(x => !f || x.for.some(s => s.spec === f)) })).filter(b => b.items.length) }))
+    const zones = d.dungeons.map(z => ({ ...z, bosses: z.bosses.map(b => ({ ...b, items: b.items.filter(x => (!f || x.for.some(s => s.spec === f)) && (!state.faction || !x.fac || x.fac === state.faction)) })).filter(b => b.items.length) }))
       .filter(z => z.bosses.length);
     return `<p>Which dungeons drop the most items from the gear lists, best first. Rank 1 is the best item for the slot.</p>
       <div class="filters"><label>Spec <select data-dspec>${['', ...d.specs.map(s => s.key)].map(k =>
         `<option value="${k}" ${k === f ? 'selected' : ''}>${k ? esc(d.specs.find(s => s.key === k).name) : 'All specs'}</option>`).join('')}</select></label></div>
       ${zones.map(z => `<div class="card zone"><h3>${esc(z.zone)} <span class="small muted">${z.bosses.reduce((n, b) => n + b.items.length, 0)} items</span></h3>
-        ${z.bosses.map(b => `<div class="boss"><b>${esc(b.boss)}</b>${b.items.map(x => `<div>${item(x)} <span class="small muted">${esc(x.slot)}</span>
+        ${z.bosses.map(b => `<div class="boss"><b>${esc(b.boss)}</b>${b.items.map(x => `<div>${item(x)}${facBadge(x.fac)} <span class="small muted">${esc(x.slot)}</span>
           <span class="for">${x.for.filter(s => !f || s.spec === f).map(s => `${esc(s.specName)} #${s.rank}`).join(' · ')}</span></div>`).join('')}</div>`).join('')}</div>`).join('')}`;
   }
 
@@ -309,6 +327,18 @@
     }
     window.scrollTo(0, 0);
   }
+
+  function facButtons() {
+    document.querySelectorAll('#faction [data-fac]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.fac === state.faction)));
+  }
+  document.querySelectorAll('#faction [data-fac]').forEach(b => b.onclick = () => {
+    state.faction = b.dataset.fac;
+    try { state.faction ? localStorage.setItem('faction', state.faction) : localStorage.removeItem('faction'); } catch (e) {}
+    facButtons();
+    const y = window.scrollY;
+    route().then(() => window.scrollTo(0, y));
+  });
+  facButtons();
 
   document.getElementById('theme').onclick = () => {
     const root = document.documentElement;
