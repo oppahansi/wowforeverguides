@@ -232,7 +232,7 @@
   // ---------- Consumables ----------
   function consumables(d, sp) {
     return sp.consumables.map(g => `<h2>${esc(g.group)}</h2>${g.note ? `<div class="note">${esc(g.note)}</div>` : ''}
-      <div class="tablewrap"><table><tbody>${g.items.map(x => `<tr><td>${item(x)}</td><td>${esc(x.what)}</td><td class="small muted">${esc(x.note)}</td></tr>`).join('')}</tbody></table></div>`).join('');
+      <div class="tablewrap"><table><tbody>${g.items.map(x => `<tr><td>${item(x)}</td><td>${esc(x.what)}</td><td class="small muted">${esc(x.note)}${x.later ? `<div class="later">Later: ${item(x.later)}, ${esc(x.later.what)}. Not out yet in WoW Forever (${esc(x.later.when)}).</div>` : ''}</td></tr>`).join('')}</tbody></table></div>`).join('');
   }
 
   // ---------- Compare ----------

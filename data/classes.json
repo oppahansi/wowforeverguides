@@ -9,7 +9,7 @@
    "Feral (Bear)",
    "Restoration"
   ],
-  "updated": "2026-12-02"
+  "updated": "2026-12-03"
  },
  {
   "class": "hunter",
@@ -22,7 +22,7 @@
    "Survival (melee)",
    "Tier 0.5 four-piece (BM / MM)"
   ],
-  "updated": "2026-12-02"
+  "updated": "2026-12-03"
  },
  {
   "class": "mage",
@@ -33,7 +33,7 @@
    "Fire",
    "Frost"
   ],
-  "updated": "2026-12-02"
+  "updated": "2026-12-03"
  },
  {
   "class": "paladin",
@@ -44,7 +44,7 @@
    "Protection",
    "Holy"
   ],
-  "updated": "2026-12-02"
+  "updated": "2026-12-03"
  },
  {
   "class": "priest",
@@ -55,7 +55,7 @@
    "Holy",
    "Discipline"
   ],
-  "updated": "2026-12-02"
+  "updated": "2026-12-03"
  },
  {
   "class": "rogue",
@@ -78,7 +78,7 @@
    "Enhancement",
    "Restoration"
   ],
-  "updated": "2026-12-02"
+  "updated": "2026-12-03"
  },
  {
   "class": "warlock",
@@ -90,7 +90,7 @@
    "Destruction (Fire)",
    "SM/Ruin (Shadow Bolt)"
   ],
-  "updated": "2026-12-02"
+  "updated": "2026-12-03"
  },
  {
   "class": "warrior",

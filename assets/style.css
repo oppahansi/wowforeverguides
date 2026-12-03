@@ -173,3 +173,4 @@ ol.order li { break-inside: avoid; padding: 1px 0; }
   td, th { padding: 6px 5px; }
   .hide-sm { display: none; }
 }
+.later { margin-top: 4px; }
