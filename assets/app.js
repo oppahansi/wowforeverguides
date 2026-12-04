@@ -154,7 +154,7 @@
         <td><span class="item">${img(p.icon)}${p.itemId ? link('item', p.itemId, p.name, p.q) : link('spell', p.spellId, p.name)}</span>
           ${p.kit ? ' <span class="badge">Item</span>' : ''}${p.notes.length ? `<div class="small">${p.notes.map(esc).join(' ')}</div>` : ''}</td>
         <td class="stats">${stats(p.stats)}</td>
-        <td class="small">${p.src.map(esc).join('<br>')}</td>
+        <td class="small">${p.src.filter(t => !state.faction || !t.includes(`(${FAC[state.faction === 'A' ? 'H' : 'A']}`)).map(esc).join('<br>')}</td>
         <td class="num">${num(p.ep)}</td></tr>`).join('')).join('')}
       </tbody></table></div>`;
   }
